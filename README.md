@@ -1,6 +1,7 @@
-# shinobi-electron-v1
+# shinobi-electron-v1 — PoC técnico
 
-Paquete Docker Compose para ejecutar en una Raspberry Pi 5 de 64 bits:
+Paquete Docker Compose para comprender y validar detección de objetos en una
+Raspberry Pi 5 de 64 bits:
 
 - Shinobi DVR con FFmpeg.
 - MariaDB 10.11.
@@ -11,15 +12,23 @@ La imagen personalizada está publicada en Docker Hub como
 `gcortesvargas/shinobi-electron-v1:v1`. La Raspberry Pi sólo debe descargarla;
 no necesita compilar Shinobi ni el plugin.
 
+Este repositorio está en etapa de prueba técnica. Backend, plugin e inferencia
+directa están comprobados, pero la validación end-to-end con una cámara real en
+Raspberry Pi 5 y Ubuntu Server 24.04 permanece pendiente.
+
 ## Enlaces oficiales del proyecto
 
 - Código, Compose y documentación: <https://github.com/memoo77/shinobi-electron-v1>
 - Imagen ARM64: <https://hub.docker.com/r/gcortesvargas/shinobi-electron-v1>
 - Cambios técnicos aplicados al plugin: [CAMBIOS_TECNICOS.md](CAMBIOS_TECNICOS.md)
+- Documentación SDD/Clean: [docs/README.md](docs/README.md)
+- Spec en revisión: [integración Shinobi + CodeProject.AI](docs/01-specs/001-integracion-shinobi-codeproject-ai-rpi5.md)
+- QA pendiente: [detección desde cámara real](docs/03-validation/QA-2026-07-14-deteccion-objetos-camara.md)
 
 ## Requisitos recomendados
 
-- Raspberry Pi 5 con Raspberry Pi OS de 64 bits.
+- Raspberry Pi 5 con Ubuntu Server 24.04 LTS ARM64 para cerrar el PoC.
+- Raspberry Pi OS 64-bit es candidato compatible, pero aún no está validado.
 - 8 GB de RAM recomendado; 4 GB puede servir con una cámara y baja frecuencia de detección.
 - Refrigeración activa para evitar pérdida de rendimiento.
 - SSD USB 3 para grabaciones. Una tarjeta microSD se desgasta rápidamente con grabación continua.
@@ -36,7 +45,8 @@ Debe responder `aarch64`. Si responde `armv7l`, instala un sistema operativo de 
 
 ## 1. Instalar Docker en la Raspberry Pi
 
-Si Docker ya está instalado, omite esta sección. El método rápido oficial para Raspberry Pi OS/Debian es:
+Si Docker ya está instalado, omite esta sección. El método rápido de Docker para
+Ubuntu/Debian ARM64 es:
 
 ```bash
 curl -fsSL https://get.docker.com -o get-docker.sh
