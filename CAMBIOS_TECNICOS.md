@@ -3,6 +3,13 @@
 Este documento registra qué se modificó respecto de una instalación directa de
 Shinobi y por qué la imagen publicada funciona con CodeProject.AI 2.9.7.
 
+Documentación relacionada:
+
+- [Fundación SDD/Clean](docs/README.md).
+- [Spec retroactiva de integración](docs/01-specs/001-integracion-shinobi-codeproject-ai-rpi5.md).
+- [Memoria de implementación](docs/03-validation/001-integracion-shinobi-codeproject-ai-implementation.md).
+- [QA end-to-end pendiente](docs/03-validation/QA-2026-07-14-deteccion-objetos-camara.md).
+
 ## Versiones fijadas
 
 - Shinobi: `1a9cdc5ba53e5ef358573a073d6f86cb681e07a9`.
@@ -93,6 +100,10 @@ CodeProject-AI Plugin started as Worker
 
 ## Validación realizada
 
+Las verificaciones siguientes se ejecutaron en Docker Desktop ARM64. Confirman
+la construcción y el backend, pero no sustituyen la prueba física pendiente en
+Raspberry Pi 5 con Ubuntu Server 24.04.
+
 - Construcción completa de la imagen en ARM64.
 - Validación sintáctica del entrypoint.
 - Validación JSON de la configuración del plugin.
@@ -101,6 +112,14 @@ CodeProject-AI Plugin started as Worker
 - Carga de `ObjectDetectionYOLOv5-6.2`.
 - Inferencia real con detecciones de objetos.
 - Arranque saludable de MariaDB, CodeProject.AI y Shinobi.
+
+Pendiente para cerrar el PoC:
+
+- Ejecutar el stack en la Raspberry Pi física con Ubuntu Server 24.04 ARM64.
+- Provocar inferencia desde una cámara real.
+- Observar el evento de objeto en Shinobi.
+- Correlacionar monitor, timestamp y objeto entre backend e interfaz.
+- Confirmar persistencia después de reiniciar.
 
 ## Riesgos conocidos de dependencias
 
