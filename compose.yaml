@@ -1,0 +1,89 @@
+name: shinobi-electron-v1
+
+services:
+  mariadb:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Define MARIADB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: shinobi
+      MARIADB_USER: shinobi
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?Define MARIADB_PASSWORD in .env}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - backend
+
+  codeproject-ai:
+    image: ${CPAI_IMAGE:-codeproject/ai-server:rpi64-2.9.7}
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${CPAI_BIND:-127.0.0.1}:${CPAI_PORT:-32168}:32168"
+    volumes:
+      - codeproject_data:/etc/codeproject/ai
+      - codeproject_modules:/app/modules
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1:32168/v1/status/analysis/list >/dev/null || exit 1
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 120s
+    networks:
+      - frontend
+      - backend
+
+  shinobi:
+    image: gcortesvargas/shinobi-electron-v1:v1
+    restart: unless-stopped
+    init: true
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      codeproject-ai:
+        condition: service_healthy
+    environment:
+      HOME: /home/Shinobi
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_USER: shinobi
+      DB_PASSWORD: ${MARIADB_PASSWORD:?Define MARIADB_PASSWORD in .env}
+      DB_DATABASE: shinobi
+      SHINOBI_UPDATE: "false"
+    ports:
+      - "${SHINOBI_BIND:-0.0.0.0}:${SHINOBI_PORT:-8080}:8080"
+    volumes:
+      - shinobi_data:/home/Shinobi
+    tmpfs:
+      - /dev/shm/streams:size=536870912,mode=1777
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+    networks:
+      - frontend
+      - backend
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+volumes:
+  mariadb_data:
+  shinobi_data:
+  codeproject_data:
+  codeproject_modules:
